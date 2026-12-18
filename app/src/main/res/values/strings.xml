@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The LOUP</string>
+    <string name="nav_dashboard">Главная</string>
+    <string name="nav_calendar">Календарь</string>
+    <string name="nav_map">Карта</string>
+    <string name="nav_competitions">Старты</string>
+    <string name="nav_profile">Профиль</string>
+</resources>

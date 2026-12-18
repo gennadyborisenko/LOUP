@@ -5,6 +5,7 @@ import com.example.theloup.data.mapper.toDomain
 import com.example.theloup.data.mapper.toEntity
 import com.example.theloup.domain.model.Shoes
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -37,9 +37,11 @@ fun DateEventsScreen(
     date: LocalDate,
     viewModel: CalendarViewModel = hiltViewModel()
 ) {
-    // Синхронизируем выбранную дату с переданной из навигации
-    if (viewModel.selectedDate.value != date) {
-        viewModel.selectDate(date)
+        // Синхронизируем выбранную дату с переданной из навигации (побочный эффект — в LaunchedEffect)
+    androidx.compose.runtime.LaunchedEffect(date) {
+        if (viewModel.selectedDate.value != date) {
+            viewModel.selectDate(date)
+        }
     }
     val events by viewModel.events.collectAsState()
 

@@ -15,11 +15,11 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -143,19 +143,14 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-    /** Начисляет километраж на первую активную пару обуви. */
+        /** Начисляет километраж на первую активную пару обуви. */
     private suspend fun addMileageToActiveShoes(km: Double) {
         if (km <= 0.0) return
-        val job = viewModelScope.launch {
-            shoesRepository.getActiveShoes().collect { activeShoes ->
-                activeShoes.firstOrNull()?.let { shoes ->
-                    shoesRepository.addMileage(shoes.id, km)
-                }
-                // Нужна только первая эмиссия
-                cancel()
-            }
+        // first() берёт одну эмиссию и завершает сбор — без отмены всего viewModelScope
+        val activeShoes = shoesRepository.getActiveShoes().first()
+        activeShoes.firstOrNull()?.let { shoes ->
+            shoesRepository.addMileage(shoes.id, km)
         }
-        job.join()
     }
 
     /** Упрощённая формула: ~60 ккал на км для бега, коэффициент по типу. */

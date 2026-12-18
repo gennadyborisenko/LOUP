@@ -23,7 +23,7 @@ val bottomNavItems = listOf(
     BottomNavItem("dashboard", "Главная", Icons.Filled.Home),
     BottomNavItem("calendar", "Календарь", Icons.Filled.CalendarMonth),
     BottomNavItem("record", "Запись", Icons.Filled.Place),
-    BottomNavItem("competitions", "Старты", Icons.AutoMirrored.Filled.Flag),
+    BottomNavItem("competitions", "Старты", Icons.Filled.Flag),
     BottomNavItem("profile", "Профиль", Icons.Filled.Person)
 )
 

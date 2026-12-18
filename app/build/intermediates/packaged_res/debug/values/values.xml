@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1D1B20</color>
+    <string name="app_name">The LOUP</string>
+    <string name="nav_calendar">Календарь</string>
+    <string name="nav_competitions">Старты</string>
+    <string name="nav_dashboard">Главная</string>
+    <string name="nav_map">Карта</string>
+    <string name="nav_profile">Профиль</string>
+    <style name="Theme.TheLoup" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF1D1B20</item>
+        <item name="android:navigationBarColor">#FF1D1B20</item>
+    </style>
+</resources>

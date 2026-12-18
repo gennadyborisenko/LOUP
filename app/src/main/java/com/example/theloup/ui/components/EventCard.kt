@@ -39,7 +39,7 @@ fun EventCard(
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val color = Color(event.color.toULong() or 0xFF000000uL)
+    val color = Color(event.color)
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val dateFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale("ru"))
 

@@ -115,9 +115,9 @@ fun DashboardScreen(
         } else {
             recentActivities.forEach { activity ->
                 val km = activity.distance / 1000.0
-                val pace = if (km > 0.05) {
-                    val secPerKm = activity.duration / km
-                    "%d'%02d\"/км".format((secPerKm / 60).roundToInt(), (secPerKm % 60).roundToInt())
+                                val pace = if (km > 0.05) {
+                    val secPerKm = (activity.duration / km).roundToInt()
+                    "%d'%02d\"/км".format(secPerKm / 60, secPerKm % 60)
                 } else "—"
                 androidx.compose.material3.Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

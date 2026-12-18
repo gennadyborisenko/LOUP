@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -78,7 +79,7 @@ fun CalendarScreen(
     var addDate by remember { mutableStateOf(LocalDate.now()) }
 
     val eventsByDay: Map<Int, List<Event>> = allEvents
-        .filter { it.date.year == currentMonth.year && it.date.month == currentMonth.monthValue }
+        .filter { it.date.year == currentMonth.year && it.date.monthValue == currentMonth.monthValue }
         .groupBy { it.date.dayOfMonth }
 
     Scaffold(
@@ -143,7 +144,7 @@ fun CalendarScreen(
             Spacer(Modifier.height(8.dp))
 
             // Сетка месяца
-            val firstDow = currentMonth.dayOfWeek.value % 7 // Monday=0..Sunday=6
+            val firstDow = currentMonth.dayOfWeek.value - 1 // Monday=0..Sunday=6
             val daysInMonth = currentMonth.lengthOfMonth()
             val cells = firstDow + daysInMonth
             val rows = (cells + 6) / 7
@@ -173,8 +174,11 @@ fun CalendarScreen(
                                     Text(
                                         text = "$dayIndex",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight =
+                                                                                fontWeight =
                                         if (isToday) FontWeight.Bold else FontWeight.Normal,
+                                        color =
+                                        if (isToday) MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier
                                             .size(28.dp)
                                             .clip(CircleShape)
@@ -182,7 +186,7 @@ fun CalendarScreen(
                                                 if (isToday) MaterialTheme.colorScheme.primary
                                                 else Color.Transparent
                                             )
-                                            .wrapContentCenter()
+                                            .wrapContentSize(Alignment.Center)
                                     )
                                     if (hasEvents) {
                                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -191,7 +195,7 @@ fun CalendarScreen(
                                                     modifier = Modifier
                                                         .size(5.dp)
                                                         .clip(CircleShape)
-                                                        .background(Color(e.color.toULong()))
+                                                        .background(Color(e.color))
                                                 )
                                             }
                                         }
@@ -315,6 +319,3 @@ private fun AddEventDialog(
 // --- маленькие помощники модификаторов ---
 
 private fun Modifier.rotateLikeNext(): Modifier = this.rotate(180f)
-
-private fun Modifier.wrapContentCenter(): Modifier =
-    this.then(Modifier.padding(4.dp))

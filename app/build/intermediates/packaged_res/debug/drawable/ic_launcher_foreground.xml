@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Стилизованный след лапы волка -->
+    <path android:fillColor="#FFB0A5" android:pathData="M40,38m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path android:fillColor="#FFB0A5" android:pathData="M58,32m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"/>
+    <path android:fillColor="#FFB0A5" android:pathData="M74,42m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"/>
+    <path android:fillColor="#FFB0A5" android:pathData="M82,58m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0"/>
+    <path android:fillColor="#FFB0A5" android:pathData="M60,72c-12,0 -22,-8 -22,-18c0,-8 7,-14 15,-12c5,1 9,4 12,8c3,-2 7,-3 10,-1c4,2 5,7 3,11c-3,7 -9,12 -18,12z"/>
+</vector>

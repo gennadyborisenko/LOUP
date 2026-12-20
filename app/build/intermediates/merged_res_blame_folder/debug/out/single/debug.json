@@ -1,5 +1,9 @@
 [
     {
+        "merged": "C:\\Users\\Stepenin 1\\.gradle\\daemon\\8.7\\com.example.theloup.app-merged_res-64:\\drawable_ic_stat_loup.xml.flat",
+        "source": "C:\\Users\\Stepenin 1\\.gradle\\daemon\\8.7\\com.example.theloup.app-main-66:\\drawable\\ic_stat_loup.xml"
+    },
+    {
         "merged": "C:\\Users\\Stepenin 1\\.gradle\\daemon\\8.7\\com.example.theloup.app-merged_res-64:\\drawable_ic_launcher_foreground.xml.flat",
         "source": "C:\\Users\\Stepenin 1\\.gradle\\daemon\\8.7\\com.example.theloup.app-main-66:\\drawable\\ic_launcher_foreground.xml"
     },

@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +80,12 @@ fun ProfileScreen(navController: NavController) {
                 onClick = { navController.navigate("shoes") }
             )
             ProfileItem(
+                icon = { Icon(Icons.Default.Favorite, null) },
+                title = "Самочувствие",
+                subtitle = "Сон, энергия, стресс и рекомендации",
+                onClick = { navController.navigate("wellbeing") }
+            )
+            ProfileItem(
                 icon = { Icon(Icons.Default.Watch, null) },
                 title = "Синхронизация с часами",
                 subtitle = "Garmin / Amazfit Health Sync — в разработке",
@@ -89,11 +96,11 @@ fun ProfileScreen(navController: NavController) {
             Text(
                 "LOUP · прототип v0.1.0",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
-}
 
 @Composable
 private fun ProfileItem(
@@ -119,8 +126,9 @@ private fun ProfileItem(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
+}
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
     }
 }
+

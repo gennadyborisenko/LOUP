@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.util.Locale
 import java.util.UUID
@@ -71,6 +72,7 @@ class TrackingService : Service() {
     private var startDate: LocalDateTime = LocalDateTime.now()
     private var distanceMeters = 0.0
     private var lastLocation: Location? = null
+    private var requestedActivityType: ActivityType? = null
     private val routePoints = mutableListOf<LocationPoint>()
 
     private val locationCallback = object : LocationCallback() {
@@ -86,7 +88,7 @@ class TrackingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> startTracking()
+            ACTION_START -> startTracking(intent.getStringExtra(EXTRA_ACTIVITY_TYPE))
             ACTION_STOP -> stopTracking(save = true)
             ACTION_DISCARD -> stopTracking(save = false)
             else -> if (!isTracking) stopSelf()
@@ -106,7 +108,7 @@ class TrackingService : Service() {
         super.onDestroy()
     }
 
-    private fun startTracking() {
+    private fun startTracking(activityTypeName: String? = null) {
         if (isTracking) return
 
         if (!hasLocationPermission()) {
@@ -121,7 +123,10 @@ class TrackingService : Service() {
         distanceMeters = 0.0
         lastLocation = null
         routePoints.clear()
-        stateHolder.start()
+        val requestedType = activityTypeName
+            ?.let { name -> ActivityType.entries.firstOrNull { it.name == name } }
+        requestedActivityType = requestedType
+        stateHolder.start(requestedType)
 
         if (!startForegroundSafely()) {
             isTracking = false
@@ -200,14 +205,17 @@ class TrackingService : Service() {
         fusedLocationClient.removeLocationUpdates(locationCallback)
         stateHolder.stop()
 
-        val snapshotType = stateHolder.state.value.activityType
-        val durationSeconds = stateHolder.state.value.durationSeconds
+        val snapshotType = requestedActivityType ?: stateHolder.state.value.activityType
+        // Считаем длительность по монотонным часам, а не только по тикам таймера:
+        // так запись не потеряет время, даже если UI/тикер был приостановлен системой.
+        val elapsedSinceStart = ((SystemClock.elapsedRealtime() - startElapsedRealtime) / 1000)
+            .coerceAtLeast(0L)
+        val durationSeconds = maxOf(elapsedSinceStart, stateHolder.state.value.durationSeconds)
         val distanceMetersSnapshot = stateHolder.state.value.distanceMeters
         val routeSnapshot = routePoints.toList()
         val startedAt = startDate
 
         val shouldSave = save && durationSeconds > 0
-
         serviceScope.launch {
             try {
                 if (shouldSave) {
@@ -222,6 +230,7 @@ class TrackingService : Service() {
             } catch (_: Exception) {
                 // Не даём исключению уронить сервис; пользователь увидит, что запись завершена.
             } finally {
+                requestedActivityType = null
                 stopForegroundSafely()
                 stateHolder.resetValues()
                 stopSelf()
@@ -235,7 +244,7 @@ class TrackingService : Service() {
         durationSeconds: Long,
         distanceMeters: Double,
         route: List<LocationPoint>
-    ) {
+    ) = withContext(Dispatchers.IO) {
         val km = distanceMeters / 1000.0
         val activity = Activity(
             id = UUID.randomUUID().toString(),
@@ -373,9 +382,11 @@ class TrackingService : Service() {
         const val ACTION_START = "com.example.theloup.action.START_TRACKING"
         const val ACTION_STOP = "com.example.theloup.action.STOP_TRACKING"
         const val ACTION_DISCARD = "com.example.theloup.action.DISCARD_TRACKING"
+        const val EXTRA_ACTIVITY_TYPE = "extra_activity_type"
 
-        private const val CHANNEL_ID = "tracking_channel"
         private const val NOTIFICATION_ID = 1001
+        private const val TAG = "TrackingService"
+        private const val CHANNEL_ID = "tracking_channel"
         private const val UPDATE_INTERVAL_MS = 2_000L
         private const val MIN_UPDATE_INTERVAL_MS = 1_000L
         private const val MAX_ACCURACY_METERS = 60f
@@ -383,3 +394,4 @@ class TrackingService : Service() {
         private const val MAX_SEGMENT_METERS = 150.0
     }
 }
+

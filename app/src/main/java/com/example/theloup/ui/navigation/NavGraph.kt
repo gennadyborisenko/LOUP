@@ -14,6 +14,7 @@ import com.example.theloup.ui.screens.dashboard.DashboardScreen
 import com.example.theloup.ui.screens.map.MapScreen
 import com.example.theloup.ui.screens.profile.ProfileScreen
 import com.example.theloup.ui.screens.shoes.ShoesScreen
+import com.example.theloup.ui.screens.wellbeing.WellbeingScreen
 import java.time.LocalDate
 
 object Routes {
@@ -23,6 +24,7 @@ object Routes {
     const val COMPETITIONS = "competitions"
     const val PROFILE = "profile"
     const val SHOES = "shoes"
+    const val WELLBEING = "wellbeing"
     const val RECORD = "record"
     const val DATE_EVENTS = "dateEvents/{date}"
 
@@ -41,7 +43,8 @@ fun NavGraph(navController: NavHostController) {
         composable(Routes.COMPETITIONS) { CompetitionsScreen(navController) }
         composable(Routes.PROFILE) { ProfileScreen(navController) }
         composable(Routes.SHOES) { ShoesScreen(navController) }
-        composable(Routes.RECORD) { RecordActivityScreen(navController) }
+        composable(Routes.WELLBEING) { WellbeingScreen(navController) }
+        composable(Routes.RECORD) { RecordActivityScreen() }
 
         composable(
             route = Routes.DATE_EVENTS,
@@ -54,3 +57,4 @@ fun NavGraph(navController: NavHostController) {
         }
     }
 }
+

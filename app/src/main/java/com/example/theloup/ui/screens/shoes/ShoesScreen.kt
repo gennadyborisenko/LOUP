@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
@@ -52,7 +53,18 @@ fun ShoesScreen(
     var showDialog by remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Моя обувь") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Моя обувь") },
+                navigationIcon = {
+                    androidx.compose.material3.IconButton(
+                        onClick = { navController.popBackStack() }
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад")
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { showDialog = true }) {
                 Icon(Icons.Default.Add, "Добавить")
@@ -60,22 +72,22 @@ fun ShoesScreen(
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier
+                modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+            ) {
             items(shoes) { item ->
                 ShoeCard(shoes = item, onDelete = { viewModel.deleteShoes(item) })
             }
             if (shoes.isEmpty()) {
                 item {
-                    Text(
+                Text(
                         "Добавь первую пару — приложение будет считать износ по километражу.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 24.dp)
-                    )
+                )
                 }
             }
         }
@@ -88,10 +100,9 @@ fun ShoesScreen(
                 viewModel.addShoes(brand, model)
                 showDialog = false
             }
-        )
+                )
     }
 }
-
 @Composable
 private fun ShoeCard(shoes: Shoes, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -101,7 +112,7 @@ private fun ShoeCard(shoes: Shoes, onDelete: () -> Unit) {
                     .weight(1f)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
+) {
                 Text(
                     "${shoes.brand} ${shoes.model}",
                     style = MaterialTheme.typography.titleMedium,
@@ -111,7 +122,7 @@ private fun ShoeCard(shoes: Shoes, onDelete: () -> Unit) {
                     "%.0f / %d км".format(shoes.currentMileage, shoes.maxMileage),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    )
                 LinearProgressIndicator(
                     progress = { (shoes.wearPercent / 100f).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
@@ -129,7 +140,7 @@ private fun ShoeCard(shoes: Shoes, onDelete: () -> Unit) {
                         color = Color(0xFFF44336),
                         style = MaterialTheme.typography.labelMedium
                     )
-                }
+}
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Outlined.Delete, "Удалить")
@@ -180,3 +191,4 @@ private fun AddShoesDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
     )
 }
+

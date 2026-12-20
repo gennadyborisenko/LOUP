@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.theloup.domain.model.RunningEvent
 import com.example.theloup.domain.usecase.GetCompetitionsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,20 +27,40 @@ class CompetitionsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<CompetitionsUiState>(CompetitionsUiState.Loading)
     val uiState: StateFlow<CompetitionsUiState> = _uiState.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init {
         loadEvents()
     }
 
     fun loadEvents() {
-        viewModelScope.launch {
+        // Не даём повторным нажатиям «Обновить» копить параллельные запросы
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _uiState.value = CompetitionsUiState.Loading
+            try {
             getCompetitions().fold(
                 onSuccess = { _uiState.value = CompetitionsUiState.Success(it) },
-                onFailure = {
-                    _uiState.value =
-                        CompetitionsUiState.Error(it.message ?: "Ошибка загрузки")
+                    onFailure = { error ->
+                        val message = error.message
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "Ошибка загрузки. Проверьте интернет."
+                        _uiState.value = CompetitionsUiState.Error(message)
                 }
             )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = CompetitionsUiState.Error(
+                    e.message?.takeIf { it.isNotBlank() } ?: "Ошибка загрузки"
+                )
         }
     }
 }
+
+    override fun onCleared() {
+        loadJob?.cancel()
+        super.onCleared()
+    }
+}
+

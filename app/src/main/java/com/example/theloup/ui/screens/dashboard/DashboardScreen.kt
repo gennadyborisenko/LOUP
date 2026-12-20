@@ -126,7 +126,7 @@ fun DashboardScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "$pace · ${formatHours(activity.duration)} · ${activity.calories} ккал",
+                            "$pace · ${formatDuration(activity.duration)} · ${activity.calories} ккал",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -152,5 +152,13 @@ private fun formatHours(seconds: Long): String {
     return "%d:%02d".format(h, m)
 }
 
+private fun formatDuration(seconds: Long): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val s = seconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+}
+
 private fun Double.formatOne(): String =
     String.format(Locale.US, "%.1f", this)
+

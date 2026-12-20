@@ -17,6 +17,8 @@ import com.example.theloup.data.local.dao.EventDao;
 import com.example.theloup.data.local.dao.EventDao_Impl;
 import com.example.theloup.data.local.dao.ShoesDao;
 import com.example.theloup.data.local.dao.ShoesDao_Impl;
+import com.example.theloup.data.local.dao.WellbeingDao;
+import com.example.theloup.data.local.dao.WellbeingDao_Impl;
 import java.lang.Class;
 import java.lang.Override;
 import java.lang.String;
@@ -38,17 +40,20 @@ public final class AppDatabase_Impl extends AppDatabase {
 
   private volatile ShoesDao _shoesDao;
 
+  private volatile WellbeingDao _wellbeingDao;
+
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(1) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(2) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `events` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `epochDay` INTEGER NOT NULL, `hour` INTEGER NOT NULL, `minute` INTEGER NOT NULL, `type` TEXT NOT NULL, `color` INTEGER NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `activities` (`id` TEXT NOT NULL, `type` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `duration` INTEGER NOT NULL, `distance` REAL NOT NULL, `calories` INTEGER NOT NULL, `avgHeartRate` INTEGER, `maxHeartRate` INTEGER, `routeJson` TEXT, `notes` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `shoes` (`id` TEXT NOT NULL, `brand` TEXT NOT NULL, `model` TEXT NOT NULL, `purchaseEpochDay` INTEGER NOT NULL, `maxMileage` INTEGER NOT NULL, `currentMileage` REAL NOT NULL, `isActive` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `wellbeing` (`epochDay` INTEGER NOT NULL, `sleepHours` REAL NOT NULL, `sleepQuality` INTEGER NOT NULL, `energyLevel` INTEGER NOT NULL, `stressLevel` INTEGER NOT NULL, `muscleSoreness` INTEGER NOT NULL, `hasCold` INTEGER NOT NULL, `hasInjury` INTEGER NOT NULL, `injuryDescription` TEXT NOT NULL, `notes` TEXT NOT NULL, PRIMARY KEY(`epochDay`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f9b99fbc63803d0778416526932ac7c7')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e5a411446684929986673511b4e8bcc8')");
       }
 
       @Override
@@ -56,6 +61,7 @@ public final class AppDatabase_Impl extends AppDatabase {
         db.execSQL("DROP TABLE IF EXISTS `events`");
         db.execSQL("DROP TABLE IF EXISTS `activities`");
         db.execSQL("DROP TABLE IF EXISTS `shoes`");
+        db.execSQL("DROP TABLE IF EXISTS `wellbeing`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -154,9 +160,29 @@ public final class AppDatabase_Impl extends AppDatabase {
                   + " Expected:\n" + _infoShoes + "\n"
                   + " Found:\n" + _existingShoes);
         }
+        final HashMap<String, TableInfo.Column> _columnsWellbeing = new HashMap<String, TableInfo.Column>(10);
+        _columnsWellbeing.put("epochDay", new TableInfo.Column("epochDay", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("sleepHours", new TableInfo.Column("sleepHours", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("sleepQuality", new TableInfo.Column("sleepQuality", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("energyLevel", new TableInfo.Column("energyLevel", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("stressLevel", new TableInfo.Column("stressLevel", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("muscleSoreness", new TableInfo.Column("muscleSoreness", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("hasCold", new TableInfo.Column("hasCold", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("hasInjury", new TableInfo.Column("hasInjury", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("injuryDescription", new TableInfo.Column("injuryDescription", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsWellbeing.put("notes", new TableInfo.Column("notes", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysWellbeing = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesWellbeing = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoWellbeing = new TableInfo("wellbeing", _columnsWellbeing, _foreignKeysWellbeing, _indicesWellbeing);
+        final TableInfo _existingWellbeing = TableInfo.read(db, "wellbeing");
+        if (!_infoWellbeing.equals(_existingWellbeing)) {
+          return new RoomOpenHelper.ValidationResult(false, "wellbeing(com.example.theloup.data.local.entity.WellbeingEntity).\n"
+                  + " Expected:\n" + _infoWellbeing + "\n"
+                  + " Found:\n" + _existingWellbeing);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "f9b99fbc63803d0778416526932ac7c7", "9549390647b5c4e311c33f1125ab7a96");
+    }, "e5a411446684929986673511b4e8bcc8", "26fdc2b7ed3da662898826eeb01b35b1");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -167,7 +193,7 @@ public final class AppDatabase_Impl extends AppDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "events","activities","shoes");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "events","activities","shoes","wellbeing");
   }
 
   @Override
@@ -179,6 +205,7 @@ public final class AppDatabase_Impl extends AppDatabase {
       _db.execSQL("DELETE FROM `events`");
       _db.execSQL("DELETE FROM `activities`");
       _db.execSQL("DELETE FROM `shoes`");
+      _db.execSQL("DELETE FROM `wellbeing`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();
@@ -196,6 +223,7 @@ public final class AppDatabase_Impl extends AppDatabase {
     _typeConvertersMap.put(EventDao.class, EventDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(ActivityDao.class, ActivityDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(ShoesDao.class, ShoesDao_Impl.getRequiredConverters());
+    _typeConvertersMap.put(WellbeingDao.class, WellbeingDao_Impl.getRequiredConverters());
     return _typeConvertersMap;
   }
 
@@ -252,6 +280,20 @@ public final class AppDatabase_Impl extends AppDatabase {
           _shoesDao = new ShoesDao_Impl(this);
         }
         return _shoesDao;
+      }
+    }
+  }
+
+  @Override
+  public WellbeingDao wellbeingDao() {
+    if (_wellbeingDao != null) {
+      return _wellbeingDao;
+    } else {
+      synchronized(this) {
+        if(_wellbeingDao == null) {
+          _wellbeingDao = new WellbeingDao_Impl(this);
+        }
+        return _wellbeingDao;
       }
     }
   }

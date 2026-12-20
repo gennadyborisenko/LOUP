@@ -3,8 +3,10 @@ package com.example.theloup.ui.screens.activity
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -27,9 +30,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,44 +41,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.theloup.domain.model.ActivityType
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecordActivityScreen(
-    navController: NavController,
     viewModel: ActivityViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val snapshot by viewModel.state.collectAsState()
+    val snapshot by viewModel.state.collectAsStateWithLifecycle()
     val isTracking = snapshot.isTracking
     val currentDistance = snapshot.distanceMeters
     val duration = snapshot.durationSeconds
     val activityType = snapshot.activityType
+    var permissionHint by remember { mutableStateOf<String?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
-        val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (granted) viewModel.startTracking()
-    }
-
-    LaunchedEffect(Unit) {
-        if (!hasLocationPermission(context) && !snapshot.isTracking) {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
+        val locationGranted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            hasLocationPermission(context)
+        if (locationGranted) {
+            permissionHint = null
+            viewModel.startTracking()
+        } else {
+            permissionHint = "Нужен доступ к геолокации, чтобы записывать маршрут"
         }
     }
 
+    fun requestPermissionsAndStart() {
+        permissionLauncher.launch(requiredPermissions())
+    }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Запись активности") }) }
+        topBar = { TopAppBar(title = { Text("Запись тренировки") }) }
     ) { padding ->
         Column(
                 modifier = Modifier
@@ -84,7 +87,12 @@ fun RecordActivityScreen(
             horizontalAlignment = Alignment.CenterHorizontally
             ) {
             // Выбор вида активности
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 ActivityType.entries.forEach { type ->
                     FilterChip(
                         selected = activityType == type,
@@ -94,7 +102,7 @@ fun RecordActivityScreen(
                 )
                 }
             }
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(40.dp))
 
                 Text(
                 text = formatDuration(duration),
@@ -128,30 +136,34 @@ fun RecordActivityScreen(
                 )
     }
 
-            Spacer(Modifier.height(48.dp))
+            permissionHint?.let { hint ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+}
+
+            Spacer(Modifier.height(40.dp))
 
             Button(
                 onClick = {
-                    if (isTracking) {
-                        viewModel.stopTracking()
-                    } else if (hasLocationPermission(context)) {
-                        viewModel.startTracking()
-                    } else {
-                        permissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
-                        )
-}
+                    when {
+                        isTracking -> viewModel.stopTracking()
+                        hasLocationPermission(context) -> viewModel.startTracking()
+                        else -> requestPermissionsAndStart()
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor =
-                    if (isTracking) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.primary
+                    containerColor = if (isTracking) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    }
                 )
             ) {
                 Icon(
@@ -178,6 +190,17 @@ fun RecordActivityScreen(
     }
 }
 
+private fun requiredPermissions(): Array<String> {
+    val permissions = mutableListOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        permissions += Manifest.permission.POST_NOTIFICATIONS
+    }
+    return permissions.toTypedArray()
+}
+
 private fun hasLocationPermission(context: Context): Boolean {
     val fine = ContextCompat.checkSelfPermission(
         context,
@@ -188,68 +211,6 @@ private fun hasLocationPermission(context: Context): Boolean {
         Manifest.permission.ACCESS_COARSE_LOCATION
     ) == PackageManager.PERMISSION_GRANTED
     return fine || coarse
-}
-
-private fun formatDuration(seconds: Long): String {
-    val h = seconds / 3600
-    val m = (seconds % 3600) / 60
-    val s = seconds % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
-                        onClick = { viewModel.setActivityType(type) },
-                        label = { Text(type.label) },
-                        enabled = !isTracking
-                )
-
-                }
-            }
-            Spacer(Modifier.height(48.dp))
-
-                Text(
-
-
-
-                text = formatDuration(duration),
-                style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Bold
-                )
-
-
-
-                Spacer(Modifier.height(16.dp))
-
-
-
-
-
-
-
-
-            Text(
-                text = String.format(Locale.US, "%.2f км", currentDistance / 1000.0),
-                style = MaterialTheme.typography.headlineMedium
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "≈ ${(currentDistance / 1000.0 * 60).toInt()} ккал",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(Modifier.height(16.dp))
-            if (isTracking) {
-                Text(
-                    text = "Запись идёт в фоне — можно свернуть приложение",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                Text(
-                    text = "GPS включится автоматически после старта",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-    }
 }
 
 private fun formatDuration(seconds: Long): String {

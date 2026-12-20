@@ -1,7 +1,9 @@
 package com.example.theloup.data.repository
 
 import com.example.theloup.domain.model.RunningEvent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import javax.inject.Inject
@@ -16,10 +18,13 @@ class CompetitionsRepository @Inject constructor() {
     suspend fun fetchUpcomingEvents(limit: Int = 20): List<RunningEvent> {
         return withContext(Dispatchers.IO) {
             try {
+                ensureActive()
                 val document = Jsoup.connect(URL)
                     .userAgent(USER_AGENT)
                     .timeout(TIMEOUT_MS)
+                    .followRedirects(true)
                     .get()
+                ensureActive()
 
                 document.select("article.event-card").take(limit).mapNotNull { card ->
                     val title = card.selectFirst("a.event-card__name")?.text()?.trim().orEmpty()
@@ -40,6 +45,8 @@ class CompetitionsRepository @Inject constructor() {
                         registrationDeadline = null
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 emptyList()
             }
@@ -54,3 +61,4 @@ class CompetitionsRepository @Inject constructor() {
         private const val TIMEOUT_MS = 15_000
     }
 }
+

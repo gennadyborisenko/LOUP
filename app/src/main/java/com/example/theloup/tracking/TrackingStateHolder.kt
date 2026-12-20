@@ -1,7 +1,5 @@
 package com.example.theloup.tracking
 
-
-
 import com.example.theloup.domain.model.ActivityType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,12 +31,13 @@ class TrackingStateHolder @Inject constructor() {
         }
     }
 
-    fun start() {
+    fun start(type: ActivityType? = null) {
         _state.update { snapshot ->
             snapshot.copy(
                 isTracking = true,
                 distanceMeters = 0.0,
-                durationSeconds = 0L
+                durationSeconds = 0L,
+                activityType = type ?: snapshot.activityType
             )
         }
     }
@@ -65,3 +64,4 @@ class TrackingStateHolder @Inject constructor() {
         }
     }
 }
+

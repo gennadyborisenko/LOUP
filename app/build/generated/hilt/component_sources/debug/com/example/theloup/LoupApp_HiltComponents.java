@@ -2,11 +2,13 @@ package com.example.theloup;
 
 import com.example.theloup.di.AppModule;
 import com.example.theloup.di.DatabaseModule;
+import com.example.theloup.tracking.TrackingService_GeneratedInjector;
 import com.example.theloup.ui.screens.activity.ActivityViewModel_HiltModules;
 import com.example.theloup.ui.screens.calendar.CalendarViewModel_HiltModules;
 import com.example.theloup.ui.screens.competitions.CompetitionsViewModel_HiltModules;
 import com.example.theloup.ui.screens.dashboard.DashboardViewModel_HiltModules;
 import com.example.theloup.ui.screens.shoes.ShoesViewModel_HiltModules;
+import com.example.theloup.ui.screens.wellbeing.WellbeingViewModel_HiltModules;
 import dagger.Binds;
 import dagger.Component;
 import dagger.Module;
@@ -150,7 +152,8 @@ public final class LoupApp_HiltComponents {
 
   @Subcomponent
   @ServiceScoped
-  public abstract static class ServiceC implements ServiceComponent,
+  public abstract static class ServiceC implements TrackingService_GeneratedInjector,
+      ServiceComponent,
       GeneratedComponent {
     @Subcomponent.Builder
     abstract interface Builder extends ServiceComponentBuilder {
@@ -167,7 +170,8 @@ public final class LoupApp_HiltComponents {
           HiltWrapper_SavedStateHandleModule.class,
           ActivityCBuilderModule.class,
           ViewModelCBuilderModule.class,
-          ShoesViewModel_HiltModules.KeyModule.class
+          ShoesViewModel_HiltModules.KeyModule.class,
+          WellbeingViewModel_HiltModules.KeyModule.class
       }
   )
   @ActivityRetainedScoped
@@ -208,7 +212,8 @@ public final class LoupApp_HiltComponents {
           CompetitionsViewModel_HiltModules.BindsModule.class,
           DashboardViewModel_HiltModules.BindsModule.class,
           HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
-          ShoesViewModel_HiltModules.BindsModule.class
+          ShoesViewModel_HiltModules.BindsModule.class,
+          WellbeingViewModel_HiltModules.BindsModule.class
       }
   )
   @ViewModelScoped

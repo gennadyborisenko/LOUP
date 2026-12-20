@@ -10,16 +10,24 @@ import com.example.theloup.data.local.AppDatabase;
 import com.example.theloup.data.local.dao.ActivityDao;
 import com.example.theloup.data.local.dao.EventDao;
 import com.example.theloup.data.local.dao.ShoesDao;
+import com.example.theloup.data.local.dao.WellbeingDao;
+import com.example.theloup.data.preferences.UserPreferences;
 import com.example.theloup.data.repository.ActivityRepository;
 import com.example.theloup.data.repository.CompetitionsRepository;
 import com.example.theloup.data.repository.EventRepository;
 import com.example.theloup.data.repository.ShoesRepository;
+import com.example.theloup.data.repository.WellbeingRepository;
 import com.example.theloup.di.AppModule_ProvideFusedLocationProviderClientFactory;
 import com.example.theloup.di.DatabaseModule_ProvideActivityDaoFactory;
 import com.example.theloup.di.DatabaseModule_ProvideDatabaseFactory;
 import com.example.theloup.di.DatabaseModule_ProvideEventDaoFactory;
 import com.example.theloup.di.DatabaseModule_ProvideShoesDaoFactory;
+import com.example.theloup.di.DatabaseModule_ProvideWellbeingDaoFactory;
 import com.example.theloup.domain.usecase.GetCompetitionsUseCase;
+import com.example.theloup.domain.usecase.TrainingRecommendationUseCase;
+import com.example.theloup.tracking.TrackingService;
+import com.example.theloup.tracking.TrackingService_MembersInjector;
+import com.example.theloup.tracking.TrackingStateHolder;
 import com.example.theloup.ui.screens.activity.ActivityViewModel;
 import com.example.theloup.ui.screens.activity.ActivityViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.example.theloup.ui.screens.calendar.CalendarViewModel;
@@ -30,6 +38,8 @@ import com.example.theloup.ui.screens.dashboard.DashboardViewModel;
 import com.example.theloup.ui.screens.dashboard.DashboardViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.example.theloup.ui.screens.shoes.ShoesViewModel;
 import com.example.theloup.ui.screens.shoes.ShoesViewModel_HiltModules_KeyModule_ProvideFactory;
+import com.example.theloup.ui.screens.wellbeing.WellbeingViewModel;
+import com.example.theloup.ui.screens.wellbeing.WellbeingViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import dagger.hilt.android.ActivityRetainedLifecycle;
 import dagger.hilt.android.ViewModelLifecycle;
@@ -379,6 +389,7 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
 
     @Override
     public void injectMainActivity(MainActivity mainActivity) {
+      injectMainActivity2(mainActivity);
     }
 
     @Override
@@ -388,7 +399,7 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
 
     @Override
     public Set<String> getViewModelKeys() {
-      return SetBuilder.<String>newSetBuilder(5).add(ActivityViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(CalendarViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(CompetitionsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(DashboardViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(ShoesViewModel_HiltModules_KeyModule_ProvideFactory.provide()).build();
+      return SetBuilder.<String>newSetBuilder(6).add(ActivityViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(CalendarViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(CompetitionsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(DashboardViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(ShoesViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(WellbeingViewModel_HiltModules_KeyModule_ProvideFactory.provide()).build();
     }
 
     @Override
@@ -404,6 +415,11 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
     @Override
     public ViewComponentBuilder viewComponentBuilder() {
       return new ViewCBuilder(singletonCImpl, activityRetainedCImpl, activityCImpl);
+    }
+
+    private MainActivity injectMainActivity2(MainActivity instance) {
+      MainActivity_MembersInjector.injectUserPreferences(instance, singletonCImpl.userPreferencesProvider.get());
+      return instance;
     }
   }
 
@@ -423,6 +439,8 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
     private Provider<DashboardViewModel> dashboardViewModelProvider;
 
     private Provider<ShoesViewModel> shoesViewModelProvider;
+
+    private Provider<WellbeingViewModel> wellbeingViewModelProvider;
 
     private ViewModelCImpl(SingletonCImpl singletonCImpl,
         ActivityRetainedCImpl activityRetainedCImpl, SavedStateHandle savedStateHandleParam,
@@ -446,11 +464,12 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
       this.competitionsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 2);
       this.dashboardViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 3);
       this.shoesViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 4);
+      this.wellbeingViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 5);
     }
 
     @Override
     public Map<String, javax.inject.Provider<ViewModel>> getHiltViewModelMap() {
-      return MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(5).put("com.example.theloup.ui.screens.activity.ActivityViewModel", ((Provider) activityViewModelProvider)).put("com.example.theloup.ui.screens.calendar.CalendarViewModel", ((Provider) calendarViewModelProvider)).put("com.example.theloup.ui.screens.competitions.CompetitionsViewModel", ((Provider) competitionsViewModelProvider)).put("com.example.theloup.ui.screens.dashboard.DashboardViewModel", ((Provider) dashboardViewModelProvider)).put("com.example.theloup.ui.screens.shoes.ShoesViewModel", ((Provider) shoesViewModelProvider)).build();
+      return MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(6).put("com.example.theloup.ui.screens.activity.ActivityViewModel", ((Provider) activityViewModelProvider)).put("com.example.theloup.ui.screens.calendar.CalendarViewModel", ((Provider) calendarViewModelProvider)).put("com.example.theloup.ui.screens.competitions.CompetitionsViewModel", ((Provider) competitionsViewModelProvider)).put("com.example.theloup.ui.screens.dashboard.DashboardViewModel", ((Provider) dashboardViewModelProvider)).put("com.example.theloup.ui.screens.shoes.ShoesViewModel", ((Provider) shoesViewModelProvider)).put("com.example.theloup.ui.screens.wellbeing.WellbeingViewModel", ((Provider) wellbeingViewModelProvider)).build();
     }
 
     @Override
@@ -480,7 +499,7 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
       public T get() {
         switch (id) {
           case 0: // com.example.theloup.ui.screens.activity.ActivityViewModel 
-          return (T) new ActivityViewModel(singletonCImpl.activityRepositoryProvider.get(), singletonCImpl.shoesRepositoryProvider.get(), singletonCImpl.provideFusedLocationProviderClientProvider.get());
+          return (T) new ActivityViewModel(singletonCImpl.trackingStateHolderProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           case 1: // com.example.theloup.ui.screens.calendar.CalendarViewModel 
           return (T) new CalendarViewModel(singletonCImpl.eventRepositoryProvider.get());
@@ -493,6 +512,9 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
 
           case 4: // com.example.theloup.ui.screens.shoes.ShoesViewModel 
           return (T) new ShoesViewModel(singletonCImpl.shoesRepositoryProvider.get());
+
+          case 5: // com.example.theloup.ui.screens.wellbeing.WellbeingViewModel 
+          return (T) new WellbeingViewModel(singletonCImpl.wellbeingRepositoryProvider.get(), new TrainingRecommendationUseCase());
 
           default: throw new AssertionError(id);
         }
@@ -567,6 +589,19 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
 
 
     }
+
+    @Override
+    public void injectTrackingService(TrackingService trackingService) {
+      injectTrackingService2(trackingService);
+    }
+
+    private TrackingService injectTrackingService2(TrackingService instance) {
+      TrackingService_MembersInjector.injectFusedLocationClient(instance, singletonCImpl.provideFusedLocationProviderClientProvider.get());
+      TrackingService_MembersInjector.injectActivityRepository(instance, singletonCImpl.activityRepositoryProvider.get());
+      TrackingService_MembersInjector.injectShoesRepository(instance, singletonCImpl.shoesRepositoryProvider.get());
+      TrackingService_MembersInjector.injectStateHolder(instance, singletonCImpl.trackingStateHolderProvider.get());
+      return instance;
+    }
   }
 
   private static final class SingletonCImpl extends LoupApp_HiltComponents.SingletonC {
@@ -574,22 +609,32 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
 
     private final SingletonCImpl singletonCImpl = this;
 
+    private Provider<UserPreferences> userPreferencesProvider;
+
+    private Provider<TrackingStateHolder> trackingStateHolderProvider;
+
     private Provider<AppDatabase> provideDatabaseProvider;
-
-    private Provider<ActivityRepository> activityRepositoryProvider;
-
-    private Provider<ShoesRepository> shoesRepositoryProvider;
-
-    private Provider<FusedLocationProviderClient> provideFusedLocationProviderClientProvider;
 
     private Provider<EventRepository> eventRepositoryProvider;
 
     private Provider<CompetitionsRepository> competitionsRepositoryProvider;
 
+    private Provider<ActivityRepository> activityRepositoryProvider;
+
+    private Provider<ShoesRepository> shoesRepositoryProvider;
+
+    private Provider<WellbeingRepository> wellbeingRepositoryProvider;
+
+    private Provider<FusedLocationProviderClient> provideFusedLocationProviderClientProvider;
+
     private SingletonCImpl(ApplicationContextModule applicationContextModuleParam) {
       this.applicationContextModule = applicationContextModuleParam;
       initialize(applicationContextModuleParam);
 
+    }
+
+    private EventDao eventDao() {
+      return DatabaseModule_ProvideEventDaoFactory.provideEventDao(provideDatabaseProvider.get());
     }
 
     private ActivityDao activityDao() {
@@ -600,18 +645,21 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
       return DatabaseModule_ProvideShoesDaoFactory.provideShoesDao(provideDatabaseProvider.get());
     }
 
-    private EventDao eventDao() {
-      return DatabaseModule_ProvideEventDaoFactory.provideEventDao(provideDatabaseProvider.get());
+    private WellbeingDao wellbeingDao() {
+      return DatabaseModule_ProvideWellbeingDaoFactory.provideWellbeingDao(provideDatabaseProvider.get());
     }
 
     @SuppressWarnings("unchecked")
     private void initialize(final ApplicationContextModule applicationContextModuleParam) {
-      this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<AppDatabase>(singletonCImpl, 1));
-      this.activityRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<ActivityRepository>(singletonCImpl, 0));
-      this.shoesRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<ShoesRepository>(singletonCImpl, 2));
-      this.provideFusedLocationProviderClientProvider = DoubleCheck.provider(new SwitchingProvider<FusedLocationProviderClient>(singletonCImpl, 3));
-      this.eventRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<EventRepository>(singletonCImpl, 4));
-      this.competitionsRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<CompetitionsRepository>(singletonCImpl, 5));
+      this.userPreferencesProvider = DoubleCheck.provider(new SwitchingProvider<UserPreferences>(singletonCImpl, 0));
+      this.trackingStateHolderProvider = DoubleCheck.provider(new SwitchingProvider<TrackingStateHolder>(singletonCImpl, 1));
+      this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<AppDatabase>(singletonCImpl, 3));
+      this.eventRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<EventRepository>(singletonCImpl, 2));
+      this.competitionsRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<CompetitionsRepository>(singletonCImpl, 4));
+      this.activityRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<ActivityRepository>(singletonCImpl, 5));
+      this.shoesRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<ShoesRepository>(singletonCImpl, 6));
+      this.wellbeingRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<WellbeingRepository>(singletonCImpl, 7));
+      this.provideFusedLocationProviderClientProvider = DoubleCheck.provider(new SwitchingProvider<FusedLocationProviderClient>(singletonCImpl, 8));
     }
 
     @Override
@@ -647,23 +695,32 @@ public final class DaggerLoupApp_HiltComponents_SingletonC {
       @Override
       public T get() {
         switch (id) {
-          case 0: // com.example.theloup.data.repository.ActivityRepository 
-          return (T) new ActivityRepository(singletonCImpl.activityDao());
+          case 0: // com.example.theloup.data.preferences.UserPreferences 
+          return (T) new UserPreferences(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 1: // com.example.theloup.data.local.AppDatabase 
-          return (T) DatabaseModule_ProvideDatabaseFactory.provideDatabase(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+          case 1: // com.example.theloup.tracking.TrackingStateHolder 
+          return (T) new TrackingStateHolder();
 
-          case 2: // com.example.theloup.data.repository.ShoesRepository 
-          return (T) new ShoesRepository(singletonCImpl.shoesDao());
-
-          case 3: // com.google.android.gms.location.FusedLocationProviderClient 
-          return (T) AppModule_ProvideFusedLocationProviderClientFactory.provideFusedLocationProviderClient(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
-
-          case 4: // com.example.theloup.data.repository.EventRepository 
+          case 2: // com.example.theloup.data.repository.EventRepository 
           return (T) new EventRepository(singletonCImpl.eventDao());
 
-          case 5: // com.example.theloup.data.repository.CompetitionsRepository 
+          case 3: // com.example.theloup.data.local.AppDatabase 
+          return (T) DatabaseModule_ProvideDatabaseFactory.provideDatabase(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+
+          case 4: // com.example.theloup.data.repository.CompetitionsRepository 
           return (T) new CompetitionsRepository();
+
+          case 5: // com.example.theloup.data.repository.ActivityRepository 
+          return (T) new ActivityRepository(singletonCImpl.activityDao());
+
+          case 6: // com.example.theloup.data.repository.ShoesRepository 
+          return (T) new ShoesRepository(singletonCImpl.shoesDao());
+
+          case 7: // com.example.theloup.data.repository.WellbeingRepository 
+          return (T) new WellbeingRepository(singletonCImpl.wellbeingDao());
+
+          case 8: // com.google.android.gms.location.FusedLocationProviderClient 
+          return (T) AppModule_ProvideFusedLocationProviderClientFactory.provideFusedLocationProviderClient(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           default: throw new AssertionError(id);
         }

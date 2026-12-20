@@ -3,12 +3,14 @@ package com.example.theloup.data.mapper
 import com.example.theloup.data.local.entity.ActivityEntity
 import com.example.theloup.data.local.entity.EventEntity
 import com.example.theloup.data.local.entity.ShoesEntity
+import com.example.theloup.data.local.entity.WellbeingEntity
 import com.example.theloup.domain.model.Activity
 import com.example.theloup.domain.model.ActivityType
 import com.example.theloup.domain.model.Event
 import com.example.theloup.domain.model.EventType
 import com.example.theloup.domain.model.LocationPoint
 import com.example.theloup.domain.model.Shoes
+import com.example.theloup.domain.model.Wellbeing
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant

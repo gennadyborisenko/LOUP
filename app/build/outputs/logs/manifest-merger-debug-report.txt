@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-39:12
-INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-39:12
-INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-39:12
-INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-39:12
+ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-44:12
+INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-44:12
+INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-44:12
+INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:2:1-44:12
 MERGED from [com.google.android.gms:play-services-location:21.1.0] C:\Users\Stepenin 1\.gradle\caches\transforms-4\a2cce1e64bc2e4cf87b597a82e4a957c\transformed\play-services-location-21.1.0\AndroidManifest.xml:2:1-9:12
 MERGED from [com.google.android.gms:play-services-base:18.1.0] C:\Users\Stepenin 1\.gradle\caches\transforms-4\bda7b71dbf0af002520fd1c2281d336b\transformed\play-services-base-18.1.0\AndroidManifest.xml:16:1-24:12
 MERGED from [com.google.android.gms:play-services-tasks:18.0.2] C:\Users\Stepenin 1\.gradle\caches\transforms-4\0d947f27678df2ea6b3059c37bd3cfad\transformed\play-services-tasks-18.0.2\AndroidManifest.xml:2:1-6:12
@@ -147,8 +147,8 @@ ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:18:9-55
 	android:name
 		ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:18:18-52
 application
-ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:21:5-37:19
-INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:21:5-37:19
+ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:21:5-42:19
+INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:21:5-42:19
 MERGED from [com.google.android.gms:play-services-location:21.1.0] C:\Users\Stepenin 1\.gradle\caches\transforms-4\a2cce1e64bc2e4cf87b597a82e4a957c\transformed\play-services-location-21.1.0\AndroidManifest.xml:7:5-20
 MERGED from [com.google.android.gms:play-services-location:21.1.0] C:\Users\Stepenin 1\.gradle\caches\transforms-4\a2cce1e64bc2e4cf87b597a82e4a957c\transformed\play-services-location-21.1.0\AndroidManifest.xml:7:5-20
 MERGED from [com.google.android.gms:play-services-base:18.1.0] C:\Users\Stepenin 1\.gradle\caches\transforms-4\bda7b71dbf0af002520fd1c2281d336b\transformed\play-services-base-18.1.0\AndroidManifest.xml:19:5-23:19
@@ -207,6 +207,14 @@ category#android.intent.category.LAUNCHER
 ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:34:17-77
 	android:name
 		ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:34:27-74
+service#com.example.theloup.tracking.TrackingService
+ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:38:9-41:56
+	android:exported
+		ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:40:13-37
+	android:foregroundServiceType
+		ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:41:13-53
+	android:name
+		ADDED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml:39:13-53
 uses-sdk
 INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\Stepenin 1\LOUP\app\src\main\AndroidManifest.xml

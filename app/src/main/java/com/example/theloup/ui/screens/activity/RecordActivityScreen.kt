@@ -1,6 +1,7 @@
 package com.example.theloup.ui.screens.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.theloup.domain.model.ActivityType
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,37 +48,41 @@ fun RecordActivityScreen(
     viewModel: ActivityViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val snapshot by viewModel.state.collectAsState()
+    val isTracking = snapshot.isTracking
+    val currentDistance = snapshot.distanceMeters
+    val duration = snapshot.durationSeconds
+    val activityType = snapshot.activityType
+
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) viewModel.startTracking()
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) viewModel.startTracking()
     }
 
     LaunchedEffect(Unit) {
-        // Запрашиваем разрешение при входе на экран, если ещё не выдано
-        val granted = ContextCompat.checkSelfPermission(
-            context, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!granted && !viewModel.isTracking.value) {
-            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!hasLocationPermission(context) && !snapshot.isTracking) {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
-
-    val isTracking by viewModel.isTracking.collectAsState()
-    val currentDistance by viewModel.currentDistance.collectAsState()
-    val duration by viewModel.duration.collectAsState()
-    val activityType by viewModel.activityType.collectAsState()
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Запись активности") }) }
     ) { padding ->
         Column(
-            modifier = Modifier
+                modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+            ) {
             // Выбор вида активности
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActivityType.entries.forEach { type ->
@@ -85,43 +91,59 @@ fun RecordActivityScreen(
                         onClick = { viewModel.setActivityType(type) },
                         label = { Text(type.label) },
                         enabled = !isTracking
-                    )
+                )
                 }
             }
-
             Spacer(Modifier.height(48.dp))
 
-            Text(
+                Text(
                 text = formatDuration(duration),
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(16.dp))
+                )
+                Spacer(Modifier.height(16.dp))
             Text(
-                text = "${"%.2f".format(currentDistance / 1000)} км",
+                text = String.format(Locale.US, "%.2f км", currentDistance / 1000.0),
                 style = MaterialTheme.typography.headlineMedium
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "≈ ${(currentDistance / 1000 * 60).toInt()} ккал",
+                text = "≈ ${(currentDistance / 1000.0 * 60).toInt()} ккал",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(Modifier.height(64.dp))
+            Spacer(Modifier.height(16.dp))
+            if (isTracking) {
+                Text(
+                    text = "Запись идёт в фоне — можно свернуть приложение",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Text(
+                    text = "GPS включится автоматически после старта",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+    }
+
+            Spacer(Modifier.height(48.dp))
 
             Button(
                 onClick = {
-                    val granted = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
                     if (isTracking) {
                         viewModel.stopTracking()
-                    } else if (granted) {
+                    } else if (hasLocationPermission(context)) {
                         viewModel.startTracking()
                     } else {
-                        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                    }
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+}
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -136,7 +158,6 @@ fun RecordActivityScreen(
                     imageVector = if (isTracking) Icons.Default.Stop else Icons.Default.PlayArrow,
                     contentDescription = null
                 )
-                Spacer(Modifier.height(0.dp))
                 Text(
                     text = if (isTracking) "Остановить и сохранить" else "Начать",
                     style = MaterialTheme.typography.titleMedium,
@@ -157,9 +178,84 @@ fun RecordActivityScreen(
     }
 }
 
+private fun hasLocationPermission(context: Context): Boolean {
+    val fine = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_FINE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED
+    val coarse = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED
+    return fine || coarse
+}
+
 private fun formatDuration(seconds: Long): String {
     val h = seconds / 3600
     val m = (seconds % 3600) / 60
     val s = seconds % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }
+                        onClick = { viewModel.setActivityType(type) },
+                        label = { Text(type.label) },
+                        enabled = !isTracking
+                )
+
+                }
+            }
+            Spacer(Modifier.height(48.dp))
+
+                Text(
+
+
+
+                text = formatDuration(duration),
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.Bold
+                )
+
+
+
+                Spacer(Modifier.height(16.dp))
+
+
+
+
+
+
+
+
+            Text(
+                text = String.format(Locale.US, "%.2f км", currentDistance / 1000.0),
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "≈ ${(currentDistance / 1000.0 * 60).toInt()} ккал",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(Modifier.height(16.dp))
+            if (isTracking) {
+                Text(
+                    text = "Запись идёт в фоне — можно свернуть приложение",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Text(
+                    text = "GPS включится автоматически после старта",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+    }
+}
+
+private fun formatDuration(seconds: Long): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val s = seconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+}
+

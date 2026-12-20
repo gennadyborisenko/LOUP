@@ -1,11 +1,11 @@
 package com.example.theloup.di
 
 import android.content.Context
-import androidx.room.Room
 import com.example.theloup.data.local.AppDatabase
 import com.example.theloup.data.local.dao.ActivityDao
 import com.example.theloup.data.local.dao.EventDao
 import com.example.theloup.data.local.dao.ShoesDao
+import com.example.theloup.data.local.dao.WellbeingDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,10 +20,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "loup_database")
-            .fallbackToDestructiveMigration()
-            .build()
-
+        AppDatabase.getDatabase(context)
     @Provides
     fun provideEventDao(database: AppDatabase): EventDao = database.eventDao()
 
@@ -32,4 +29,8 @@ object DatabaseModule {
 
     @Provides
     fun provideShoesDao(database: AppDatabase): ShoesDao = database.shoesDao()
+
+    @Provides
+    fun provideWellbeingDao(database: AppDatabase): WellbeingDao = database.wellbeingDao()
 }
+

@@ -1,0 +1,7 @@
+﻿adb.exe : debuggerd: root is required
+строка:1 знак:445
++ ... D=$appPid"; & $adb -s emulator-5554 shell debuggerd -b $appPid 2>&1 | ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (debuggerd: root is required:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

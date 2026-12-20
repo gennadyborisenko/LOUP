@@ -122,3 +122,32 @@ fun ShoesEntity.toDomain() = Shoes(
     currentMileage = currentMileage,
     isActive = isActive
 )
+
+// ---------- Wellbeing ----------
+
+fun Wellbeing.toEntity() = WellbeingEntity(
+    epochDay = epochDay,
+    sleepHours = sleepHours,
+    sleepQuality = sleepQuality,
+    energyLevel = energyLevel,
+    stressLevel = stressLevel,
+    muscleSoreness = muscleSoreness,
+    hasCold = hasCold,
+    hasInjury = hasInjury,
+    injuryDescription = injuryDescription,
+    notes = notes
+)
+
+fun WellbeingEntity.toDomain() = Wellbeing(
+    epochDay = epochDay,
+    sleepHours = sleepHours,
+    sleepQuality = sleepQuality,
+    energyLevel = energyLevel,
+    stressLevel = stressLevel,
+    muscleSoreness = muscleSoreness,
+    hasCold = hasCold,
+    hasInjury = hasInjury,
+    injuryDescription = injuryDescription,
+    notes = notes
+)
+
